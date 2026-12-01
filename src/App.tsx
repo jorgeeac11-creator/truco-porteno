@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { User } from 'firebase/auth';
+import { Music } from 'lucide-react';
 import {
   GameMode,
   TrucoAction,
@@ -157,6 +158,10 @@ export default function App() {
   // Create room modal control (also triggered by Top Bar CTA "Sala Privada")
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [createDefaultPrivate, setCreateDefaultPrivate] = useState(false);
+
+  // Mobile-only top-bar toggle for the persistent YouTube / Radio floating player
+  const [mobileMusicOpen, setMobileMusicOpen] = useState(false);
+  const [musicIsPlaying, setMusicIsPlaying] = useState(false);
 
   // Track which matchId has already been persisted to avoid double-recording
   const recordedMatchIdRef = useRef<string | null>(null);
@@ -696,8 +701,27 @@ export default function App() {
             ))}
           </nav>
 
-          {/* Zone 3: 1 Primary CTA Button */}
-          <div className="shrink-0">
+          {/* Zone 3: Compact Mobile Music Toggle + Primary CTA Button */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileMusicOpen((v) => !v)}
+              className={`md:hidden relative inline-flex items-center justify-center w-9 h-9 rounded-xl border transition-all active:scale-95 ${
+                mobileMusicOpen || musicIsPlaying
+                  ? 'border-[#c8964b] bg-[#36261a] text-[#f0c77c]'
+                  : 'border-[#4a3728] bg-[#2c1f16] text-[#d6c5a7]'
+              }`}
+              aria-label="Abrir reproductor de música"
+              aria-expanded={mobileMusicOpen}
+            >
+              <Music className="w-4 h-4" aria-hidden="true" />
+              {musicIsPlaying && (
+                <span
+                  className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#c8964b] border-2 border-[#1e1610]"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -705,7 +729,7 @@ export default function App() {
                 setCreateDefaultPrivate(true);
                 setCreateModalOpen(true);
               }}
-              className="quincho-btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+              className="quincho-btn-gold px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               {t('cta_private_room')}
             </button>
@@ -861,7 +885,11 @@ export default function App() {
         </div>
       </footer>
 
-      <FloatingRadioPlayer />
+      <FloatingRadioPlayer
+        mobileOpen={mobileMusicOpen}
+        onMobileOpenChange={setMobileMusicOpen}
+        onPlayingChange={setMusicIsPlaying}
+      />
       <OfflineIndicator text={t('offline_mode_banner')} />
     </div>
   );

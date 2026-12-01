@@ -311,7 +311,7 @@ export const OpponentCharacter: React.FC<OpponentCharacterProps> = ({
       </motion.div>
 
       {/* Clean Unboxed Nameplate Under Character */}
-      <div className="mt-3 sm:mt-4 flex items-center gap-2 text-[11px] sm:text-xs">
+      <div className="mt-4 sm:mt-5 flex items-center gap-2 text-[11px] sm:text-xs">
         <span className={`font-semibold ${isTurn ? 'text-[#c8964b]' : 'text-[#f3e9d2]'}`}>
           {name}
         </span>
@@ -329,9 +329,9 @@ export const FirstPersonLeftHandBack: React.FC<{ hasCards: boolean }> = ({ hasCa
   return (
     <motion.svg
       viewBox="0 0 220 130"
-      className="gpu-card pointer-events-none absolute -bottom-7 left-1/2 -translate-x-[62%] w-[180px] sm:w-[235px] h-[108px] sm:h-[125px] z-[5] select-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
+      className="gpu-card pointer-events-none absolute -bottom-10 sm:-bottom-9 left-1/2 -translate-x-[64%] w-[168px] sm:w-[222px] h-[98px] sm:h-[116px] z-[5] select-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
       aria-hidden="true"
-      animate={hasCards ? { y: [0, 2.5, 0], rotate: [-0.8, 0.5, -0.8] } : { y: 18, opacity: 0.4 }}
+      animate={hasCards ? { y: [0, 2, 0], rotate: [-0.6, 0.4, -0.6] } : { y: 18, opacity: 0.4 }}
       transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
     >
       <defs>
@@ -367,9 +367,9 @@ export const FirstPersonLeftHandThumb: React.FC<{ hasCards: boolean }> = ({ hasC
   return (
     <motion.svg
       viewBox="0 0 150 95"
-      className="gpu-card pointer-events-none absolute -bottom-3 left-1/2 -translate-x-[108%] w-[108px] sm:w-[138px] h-[72px] sm:h-[82px] z-[45] select-none drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]"
+      className="gpu-card pointer-events-none absolute -bottom-6 sm:-bottom-5 left-1/2 -translate-x-[112%] w-[98px] sm:w-[126px] h-[64px] sm:h-[74px] z-[45] select-none drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]"
       aria-hidden="true"
-      animate={{ y: [0, 2, 0], rotate: [-1, 0.5, -1] }}
+      animate={{ y: [0, 1.8, 0], rotate: [-0.8, 0.4, -0.8] }}
       transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
     >
       <defs>

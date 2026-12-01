@@ -59,10 +59,10 @@ export const DECK_THEMES: DeckThemeMeta[] = [
 ];
 
 const SUIT_COLORS: Record<Suit, { main: string; deep: string; accent: string; gold: string; label: string }> = {
-  espada: { main: '#1E40AF', deep: '#0F2557', accent: '#93C5FD', gold: '#C8922A', label: 'Espada' },
-  basto: { main: '#166534', deep: '#0C3B1E', accent: '#86EFAC', gold: '#B4792B', label: 'Basto' },
-  oro: { main: '#B45309', deep: '#78350F', accent: '#FCD34D', gold: '#EAB308', label: 'Oro' },
-  copa: { main: '#B91C1C', deep: '#7F1D1D', accent: '#FCA5A5', gold: '#D49A2A', label: 'Copa' },
+  espada: { main: '#1B3B82', deep: '#0E214F', accent: '#A8C9F8', gold: '#C8964B', label: 'Espada' },
+  basto: { main: '#1C5E34', deep: '#0F381E', accent: '#8DD4A2', gold: '#B98334', label: 'Basto' },
+  oro: { main: '#A65E14', deep: '#6B3808', accent: '#FDE08D', gold: '#D49B35', label: 'Oro' },
+  copa: { main: '#A91E24', deep: '#691116', accent: '#F5A3A6', gold: '#C8964B', label: 'Copa' },
 };
 
 const TANGO_SUIT_COLORS: Record<Suit, { main: string; deep: string; accent: string; gold: string }> = {
@@ -278,12 +278,12 @@ function ClassicCourtIllustration({
   uidPrefix: string;
 }) {
   const p = darkFace ? TANGO_SUIT_COLORS[suit] : SUIT_COLORS[suit];
-  const label = rank === 10 ? 'SOTA' : rank === 11 ? 'CABALLO' : 'REY';
-  const robeSecondary = suit === 'copa' || suit === 'oro' ? '#1E3A8A' : '#991B1B';
-  const dim = size === 'sm' ? { w: 46, h: 60 } : size === 'lg' ? { w: 78, h: 108 } : { w: 62, h: 86 };
+  const robeSecondary = suit === 'copa' || suit === 'oro' ? '#1E3A8A' : '#8F1D24';
+  const dim =
+    size === 'sm' ? { w: 42, h: 58 } : size === 'lg' ? { w: 74, h: 102 } : { w: 58, h: 80 };
 
   return (
-    <div className="flex flex-col items-center justify-center">
+    <div className="flex items-center justify-center">
       <svg
         width={dim.w}
         height={dim.h}
@@ -398,23 +398,14 @@ function ClassicCourtIllustration({
           </g>
         )}
 
-        {/* Suit Emblem Medallion held cleanly on lower corner of court frame */}
+        {/* Suit Emblem Medallion cleanly tucked inside court arch */}
         <g transform="translate(46, 62)">
-          <circle cx="14" cy="14" r="14.5" fill={darkFace ? '#1A191D' : '#FAF5E8'} stroke={p.gold} strokeWidth="1.2" />
-          <g transform="translate(2, 2) scale(0.6)">
+          <circle cx="14" cy="14" r="14" fill={darkFace ? '#1A191D' : '#FBF6EC'} stroke={p.gold} strokeWidth="1.25" />
+          <g transform="translate(2.5, 2.5) scale(0.58)">
             <ClassicSuitArt suit={suit} size={40} darkFace={darkFace} uidPrefix={`${uidPrefix}_ce`} />
           </g>
         </g>
       </svg>
-
-      {size !== 'sm' && (
-        <span
-          className="mt-0.5 text-[8px] font-bold tracking-[0.16em]"
-          style={{ color: p.main }}
-        >
-          {label}
-        </span>
-      )}
     </div>
   );
 }
@@ -565,25 +556,27 @@ export const SpanishCard: React.FC<SpanishCardProps> = ({
 
   const faceBg =
     deckTheme === 'tango'
-      ? 'bg-[#1A191D] border-zinc-600/75'
+      ? 'bg-[#19171B] border-zinc-600/80'
       : deckTheme === 'pampa'
-      ? 'bg-[#F8F1E3] border-[#881337]/35'
+      ? 'bg-[#FAF3E6] border-[#7F2932]/45'
       : deckTheme === 'oro_imperial'
-      ? 'bg-[#FBF3DE] border-[#C8922A]/65'
+      ? 'bg-[#FDF6E4] border-[#C8964B]/75'
       : deckTheme === 'malbec_club'
-      ? 'bg-[#FBF4EA] border-[#7F1D1D]/45'
+      ? 'bg-[#FCF6EE] border-[#7F1D1D]/50'
       : deckTheme === 'fileteado'
-      ? 'bg-[#FAF5E8] border-[#B8893A]/50'
-      : 'bg-[#FFFFFF] border-stone-300';
+      ? 'bg-[#FBF6EC] border-[#A87F43]/60'
+      : 'bg-[#FDFBF7] border-[#B9A990]';
 
   const bgHex =
     darkFace
-      ? '#1A191D'
+      ? '#19171B'
       : deckTheme === 'clasico'
-      ? '#FFFFFF'
+      ? '#FDFBF7'
       : deckTheme === 'oro_imperial'
-      ? '#FBF3DE'
-      : '#FAF5E8';
+      ? '#FDF6E4'
+      : deckTheme === 'pampa'
+      ? '#FAF3E6'
+      : '#FBF6EC';
 
   const isInteractive = Boolean(onClick) && !disabled;
 
@@ -598,28 +591,39 @@ export const SpanishCard: React.FC<SpanishCardProps> = ({
   const pipSize =
     size === 'sm'
       ? card.rank >= 6
-        ? 13
-        : 15
+        ? 11
+        : 13
       : size === 'lg'
       ? card.rank >= 6
-        ? 23
-        : 27
+        ? 21
+        : 24
       : card.rank >= 6
-      ? 18
-      : 21;
+      ? 15
+      : 18;
+
+  const cornerRankClass =
+    size === 'xs'
+      ? 'text-[11px]'
+      : size === 'sm'
+      ? 'text-[11px]'
+      : size === 'lg'
+      ? 'text-base'
+      : 'text-[13px] sm:text-[15px]';
+
+  const cornerSuitSize = size === 'sm' ? 9 : size === 'lg' ? 13 : 11;
 
   const content = (
     <>
-      {/* Inner traditional pinta double-frame */}
+      {/* Inner classic Spanish pinta hairline frame */}
       <div
-        className="absolute inset-1 rounded-[inherit] pointer-events-none border"
+        className="absolute inset-[4px] rounded-[7px] pointer-events-none border"
         style={{
-          borderColor: darkFace ? 'rgba(212,160,72,0.34)' : 'rgba(130,94,38,0.32)',
+          borderColor: darkFace ? 'rgba(200,150,75,0.38)' : 'rgba(138,101,46,0.38)',
         }}
       >
         {pintaBreaks > 0 && size !== 'xs' && (
           <>
-            <div className="absolute -top-[1.5px] left-1/2 -translate-x-1/2 flex gap-1">
+            <div className="absolute -top-[1.5px] left-1/2 -translate-x-1/2 flex gap-[3px]">
               {Array.from({ length: pintaBreaks }).map((_, i) => (
                 <span
                   key={`t_${i}`}
@@ -628,7 +632,7 @@ export const SpanishCard: React.FC<SpanishCardProps> = ({
                 />
               ))}
             </div>
-            <div className="absolute -bottom-[1.5px] left-1/2 -translate-x-1/2 flex gap-1">
+            <div className="absolute -bottom-[1.5px] left-1/2 -translate-x-1/2 flex gap-[3px]">
               {Array.from({ length: pintaBreaks }).map((_, i) => (
                 <span
                   key={`b_${i}`}
@@ -641,12 +645,10 @@ export const SpanishCard: React.FC<SpanishCardProps> = ({
         )}
       </div>
 
-      {/* Top-left rank & mini suit */}
-      <div className="absolute top-1.5 left-1.5 sm:left-2 flex flex-col items-center leading-none z-10">
+      {/* Top-left crisp rank & mini suit */}
+      <div className="absolute top-[6px] left-[6px] sm:top-[7px] sm:left-[7px] flex flex-col items-center gap-[1px] leading-none z-10">
         <span
-          className={`font-display font-bold tabular-nums ${
-            size === 'xs' ? 'text-[11px]' : size === 'sm' ? 'text-[11px]' : 'text-sm sm:text-[15px]'
-          }`}
+          className={`font-display font-extrabold tabular-nums tracking-tight leading-none ${cornerRankClass}`}
           style={{ color: palette.main }}
         >
           {card.rank}
@@ -654,7 +656,7 @@ export const SpanishCard: React.FC<SpanishCardProps> = ({
         {size !== 'xs' && (
           <ClassicSuitArt
             suit={card.suit}
-            size={size === 'sm' ? 10 : 13}
+            size={cornerSuitSize}
             darkFace={darkFace}
             uidPrefix={`${uidPrefix}_tl`}
           />
@@ -672,7 +674,7 @@ export const SpanishCard: React.FC<SpanishCardProps> = ({
             uidPrefix={`${uidPrefix}_ct`}
           />
         ) : showPipGrid ? (
-          <div className="relative w-[76%] h-[78%]">
+          <div className="relative w-[64%] h-[68%]">
             {pipPositions.map((pos, idx) => (
               <div
                 key={idx}
@@ -695,7 +697,7 @@ export const SpanishCard: React.FC<SpanishCardProps> = ({
         ) : (
           <ClassicSuitArt
             suit={card.suit}
-            size={size === 'xs' ? 20 : size === 'sm' ? 32 : size === 'lg' ? 62 : 52}
+            size={size === 'xs' ? 19 : size === 'sm' ? 30 : size === 'lg' ? 58 : 48}
             darkFace={darkFace}
             ornate={isAncho && size !== 'xs'}
             uidPrefix={`${uidPrefix}_an`}
@@ -703,17 +705,21 @@ export const SpanishCard: React.FC<SpanishCardProps> = ({
         )}
       </div>
 
-      {/* Bottom-right inverted rank */}
+      {/* Bottom-right inverted crisp rank & mini suit */}
       {size !== 'xs' && (
-        <div className="absolute bottom-1.5 right-1.5 sm:right-2 flex flex-col items-center leading-none rotate-180 z-10">
+        <div className="absolute bottom-[6px] right-[6px] sm:bottom-[7px] sm:right-[7px] flex flex-col items-center gap-[1px] leading-none rotate-180 z-10">
           <span
-            className={`font-display font-bold tabular-nums ${
-              size === 'sm' ? 'text-[11px]' : 'text-sm sm:text-[15px]'
-            }`}
+            className={`font-display font-extrabold tabular-nums tracking-tight leading-none ${cornerRankClass}`}
             style={{ color: palette.main }}
           >
             {card.rank}
           </span>
+          <ClassicSuitArt
+            suit={card.suit}
+            size={cornerSuitSize}
+            darkFace={darkFace}
+            uidPrefix={`${uidPrefix}_br`}
+          />
         </div>
       )}
     </>

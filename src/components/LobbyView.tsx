@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Globe, KeyRound, Lock, Play, Plus, Users, WifiOff, X } from 'lucide-react';
+import { Globe, KeyRound, Play, Plus, Users, WifiOff, X } from 'lucide-react';
 import { GameMode } from '../shared/trucoEngine';
 import { LANGUAGE_LABELS, LanguageCode, TranslationKey } from '../i18n/translations';
 import { PWAInstallButton } from './PWAControls';
@@ -63,11 +63,6 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [joinCode, setJoinCode] = useState('');
 
-  // Quick offline config
-  const [offlineMode, setOfflineMode] = useState<GameMode>('1v1');
-  const [offlinePoints, setOfflinePoints] = useState<15 | 30>(15);
-  const [offlineFlor, setOfflineFlor] = useState(true);
-
   // Create online room modal form
   const [roomName, setRoomName] = useState('');
   const [roomMode, setRoomMode] = useState<GameMode>('1v1');
@@ -129,9 +124,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 type="button"
                 onClick={() =>
                   onStartOfflineMatch({
-                    mode: offlineMode,
-                    targetPoints: offlinePoints,
-                    withFlor: offlineFlor,
+                    mode: '1v1',
+                    targetPoints: 15,
+                    withFlor: true,
                   })
                 }
                 className="quincho-btn-mate inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold active:scale-[0.98] transition-all whitespace-nowrap"
@@ -238,180 +233,60 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
         </div>
       </div>
 
-      {/* Main Split: Public Online Tables + Offline Practice Studio */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Public Online Tables */}
-        <section className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold text-[#f3e9d2]">
-              {t('public_tables')}
-            </h2>
-            <button
-              type="button"
-              disabled={!isOnline || !socketConnected}
-              onClick={() => onOpenCreateModal(false)}
-              className="text-xs font-semibold text-[#c8964b] hover:underline disabled:opacity-40 whitespace-nowrap"
-            >
-              + Nueva Mesa
-            </button>
-          </div>
+      {/* Clean Full-Width Public Online Tables List (Zero Duplicate CTAs) */}
+      <section className="space-y-4">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-display text-2xl font-bold text-[#f3e9d2]">
+            {t('public_tables')}
+          </h2>
+          <span className="text-xs font-mono tabular-nums text-[#bfa98c]">
+            {publicRooms.length} {publicRooms.length === 1 ? 'mesa disponible' : 'mesas disponibles'}
+          </span>
+        </div>
 
-          <div className="quincho-panel rounded-2xl overflow-hidden">
-            <div className="guarda-pampa-thin border-b border-[#3f2e21]" aria-hidden="true" />
-            <div className="divide-y divide-[#3f2e21]">
-              {publicRooms.length === 0 ? (
-                <div className="p-8 text-center space-y-3">
-                  <p className="text-sm text-[#c4b093]">{t('no_public_tables')}</p>
-                  <div className="flex justify-center gap-3 pt-1">
-                    <button
-                      type="button"
-                      disabled={!isOnline || !socketConnected}
-                      onClick={() => onOpenCreateModal(false)}
-                      className="quincho-btn-gold px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 active:scale-[0.98] transition-all"
-                    >
-                      {t('cta_play_online')}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!isOnline || !socketConnected}
-                      onClick={() => onOpenCreateModal(true)}
-                      className="quincho-btn-leather inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium disabled:opacity-50 active:scale-[0.98] transition-all"
-                    >
-                      <Lock className="w-3.5 h-3.5 text-[#c8964b]" />
-                      {t('cta_private_room')}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                publicRooms.map((room) => (
-                  <div
-                    key={room.code}
-                    className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#35261b]/70 transition-colors"
-                  >
-                    <div>
-                      <div className="font-semibold text-[#f3e9d2]">{room.name}</div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#bca98c]">
-                        <span>{room.mode}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{room.targetPoints} pts</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{room.withFlor ? t('with_flor') : t('without_flor')}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums">
-                          {room.playerCount}/{room.maxPlayers} {t('players_count')}
-                        </span>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={room.status === 'IN_GAME' || room.playerCount >= room.maxPlayers}
-                      onClick={() => onJoinByCode(room.code)}
-                      className="quincho-btn-leather px-4 py-2 rounded-xl text-xs font-semibold hover:text-[#c8964b] disabled:opacity-45 active:scale-[0.98] transition-all whitespace-nowrap"
-                    >
-                      {room.status === 'IN_GAME' ? t('in_game') : t('join_table')}
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* Dedicated Offline Practice Configurator */}
-        <section className="lg:col-span-5 quincho-panel rounded-2xl overflow-hidden">
+        <div className="quincho-panel rounded-2xl overflow-hidden">
           <div className="guarda-pampa-thin border-b border-[#3f2e21]" aria-hidden="true" />
-          <div className="p-6 space-y-5">
-            <div>
-              <div className="text-xs text-[#8fb88b] font-semibold">Sin conexión a internet</div>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[#f3e9d2]">
-                {t('offline_ready')}
-              </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#c4b093] leading-relaxed">
-                Entrená en 1v1, 2v2 o 3v3 contra bots de Truco Argentino. Funciona 100% offline y guarda tus logros.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <div className="text-xs text-[#bca98c] mb-2">Modalidad</div>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['1v1', '2v2', '3v3'] as GameMode[]).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setOfflineMode(m)}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all ${
-                        offlineMode === m
-                          ? 'quincho-btn-gold border-[#c8964b]'
-                          : 'bg-[#211710] text-[#d6c5a7] border-[#453325] hover:border-[#c8964b]/60'
-                      }`}
-                    >
-                      {m}
-                    </button>
-                  ))}
-                </div>
+          <div className="divide-y divide-[#3f2e21]">
+            {publicRooms.length === 0 ? (
+              <div className="px-6 py-10 text-center">
+                <p className="text-sm text-[#c4b093] max-w-md mx-auto">
+                  {t('no_public_tables')}
+                </p>
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <div className="text-xs text-[#bca98c] mb-2">Puntaje</div>
-                  <div className="flex gap-1 p-1 rounded-xl bg-[#211710] border border-[#423123]">
-                    {([15, 30] as const).map((pts) => (
-                      <button
-                        key={pts}
-                        type="button"
-                        onClick={() => setOfflinePoints(pts)}
-                        className={`flex-1 py-1.5 rounded-lg text-xs font-mono tabular-nums font-medium transition-colors ${
-                          offlinePoints === pts
-                            ? 'bg-[#3b2a1e] text-[#f3e9d2] shadow-sm'
-                            : 'text-[#bca98c] hover:text-[#f3e9d2]'
-                        }`}
-                      >
-                        {pts} pts
-                      </button>
-                    ))}
+            ) : (
+              publicRooms.map((room) => (
+                <div
+                  key={room.code}
+                  className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#35261b]/70 transition-colors"
+                >
+                  <div>
+                    <div className="font-semibold text-[#f3e9d2]">{room.name}</div>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#bca98c]">
+                      <span>{room.mode}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{room.targetPoints} pts</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{room.withFlor ? t('with_flor') : t('without_flor')}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">
+                        {room.playerCount}/{room.maxPlayers} {t('players_count')}
+                      </span>
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    disabled={room.status === 'IN_GAME' || room.playerCount >= room.maxPlayers}
+                    onClick={() => onJoinByCode(room.code)}
+                    className="quincho-btn-leather px-4 py-2 rounded-xl text-xs font-semibold hover:text-[#c8964b] disabled:opacity-45 active:scale-[0.98] transition-all whitespace-nowrap"
+                  >
+                    {room.status === 'IN_GAME' ? t('in_game') : t('join_table')}
+                  </button>
                 </div>
-
-                <div>
-                  <div className="text-xs text-[#bca98c] mb-2">Regla Flor</div>
-                  <div className="flex gap-1 p-1 rounded-xl bg-[#211710] border border-[#423123]">
-                    {[true, false].map((flag) => (
-                      <button
-                        key={String(flag)}
-                        type="button"
-                        onClick={() => setOfflineFlor(flag)}
-                        className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-                          offlineFlor === flag
-                            ? 'bg-[#3b2a1e] text-[#f3e9d2] shadow-sm'
-                            : 'text-[#bca98c] hover:text-[#f3e9d2]'
-                        }`}
-                      >
-                        {flag ? t('with_flor') : t('without_flor')}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  onStartOfflineMatch({
-                    mode: offlineMode,
-                    targetPoints: offlinePoints,
-                    withFlor: offlineFlor,
-                  })
-                }
-                className="quincho-btn-mate w-full py-3 rounded-xl text-sm font-semibold active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-              >
-                <Play className="w-4 h-4" />
-                Iniciar Partida Offline ({offlineMode})
-              </button>
-            </div>
+              ))
+            )}
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       {/* Create Room Modal */}
       {createModalOpen && (

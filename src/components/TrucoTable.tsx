@@ -836,6 +836,25 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
             {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{soundEnabled ? 'Efectos' : 'Silencio'}</span>
           </button>
+
+          {/* Compact Mobile / Tablet Chat Icon Button in Top Bar (never covers table or cards) */}
+          <button
+            type="button"
+            onClick={() => setMobileChatOpen(true)}
+            className="lg:hidden relative inline-flex items-center justify-center min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#4a3728] bg-[#2c1f16] text-[#d6c5a7] hover:text-[#f3e9d2] hover:border-[#c8964b]/60 active:scale-95 transition-all"
+            aria-label={t('chat_title')}
+            title={t('chat_title')}
+          >
+            <MessageSquare className="w-4 h-4 text-[#c8964b]" aria-hidden="true" />
+            {unreadChatCount > 0 && (
+              <span
+                className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold font-mono tabular-nums flex items-center justify-center border-2 border-[#1e1610] shadow-sm"
+                aria-label={`${unreadChatCount} mensajes nuevos`}
+              >
+                {unreadChatCount > 9 ? '9+' : unreadChatCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
@@ -1461,11 +1480,11 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                 </div>
               </div>
 
-              {/* Foreground First-Person Zone: Stylized Left Hand + Fanned Cards + Status Line */}
-              <div className="relative z-30 -mt-4 sm:-mt-7 flex flex-col items-center">
+              {/* Foreground First-Person Zone: Stylized Left Hand + Fanned Cards */}
+              <div className="relative z-30 -mt-3 sm:-mt-6 flex flex-col items-center">
                 {/* Fanned Cards Arc (Abanico) held in First-Person Left Hand */}
                 <div
-                  className="relative flex items-end justify-center pt-6 sm:pt-8 pb-3 sm:pb-4 min-h-[158px] sm:min-h-[196px] w-full"
+                  className="relative flex items-end justify-center pt-5 sm:pt-7 pb-4 sm:pb-5 min-h-[154px] sm:min-h-[192px] w-full"
                   onMouseLeave={() => {
                     if (!draggingCardId) setHoveredCardId(null);
                   }}
@@ -1749,23 +1768,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         </aside>
       </div>
 
-      {/* Mobile Floating Chat Button + Red Unread Notification Bubble */}
-      <button
-        type="button"
-        onClick={() => setMobileChatOpen(true)}
-        className="lg:hidden fixed right-4 bottom-24 z-40 w-14 h-14 rounded-full bg-[#2c1f16] border-2 border-[#c8964b]/85 text-[#f3e9d2] shadow-[0_10px_28px_rgba(8,4,2,0.7)] flex items-center justify-center active:scale-95 transition-transform"
-        aria-label={t('chat_title')}
-      >
-        <MessageSquare className="w-6 h-6 text-[#c8964b]" />
-        {unreadChatCount > 0 && (
-          <span
-            className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold font-mono tabular-nums flex items-center justify-center border-2 border-[#1e1610] shadow-md"
-            aria-label={`${unreadChatCount} mensajes nuevos`}
-          >
-            {unreadChatCount > 9 ? '9+' : unreadChatCount}
-          </span>
-        )}
-      </button>
+      {/* Mobile Chat opens from compact icon button in top bar (never floating over cards) */}
 
       {/* Mobile Slide-Up Chat Bottom Sheet Drawer */}
       <AnimatePresence>
