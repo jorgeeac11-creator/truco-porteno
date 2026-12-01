@@ -504,7 +504,7 @@ export const SpanishCard: React.FC<SpanishCardProps> = ({
   if (faceDown || !card) {
     return (
       <div
-        className={`relative overflow-hidden select-none border border-[#D4A048]/45 shadow-md ${sizeClass} ${className}`}
+        className={`truco-card-surface relative overflow-hidden select-none border border-[#D4A048]/45 shadow-md ${sizeClass} ${className}`}
         aria-label="Carta boca abajo"
       >
         {themeMeta.backImage && !imgError ? (
@@ -719,11 +719,11 @@ export const SpanishCard: React.FC<SpanishCardProps> = ({
     </>
   );
 
-  const baseClass = `relative select-none border shadow-md transition-transform duration-150 ${sizeClass} ${faceBg} ${
+  const baseClass = `truco-card-surface relative select-none border shadow-md transition-transform duration-150 ${sizeClass} ${faceBg} ${
     playable
       ? disableHoverLift
-        ? 'cursor-grab active:cursor-grabbing hover:shadow-xl focus-visible:outline-2 focus-visible:outline-[#D4A048] focus-visible:outline-offset-2'
-        : 'cursor-pointer hover:-translate-y-3 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-[#D4A048] focus-visible:outline-offset-2'
+        ? 'cursor-grab active:cursor-grabbing md:hover:shadow-xl focus-visible:outline-2 focus-visible:outline-[#D4A048] focus-visible:outline-offset-2'
+        : 'cursor-pointer hover:-translate-y-3 md:hover:shadow-xl focus-visible:outline-2 focus-visible:outline-[#D4A048] focus-visible:outline-offset-2'
       : ''
   } ${selected ? '-translate-y-3 ring-2 ring-[#D4A048]' : ''} ${
     disabled ? 'opacity-65 cursor-not-allowed' : ''

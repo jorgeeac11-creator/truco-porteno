@@ -15,6 +15,7 @@ export interface ActiveRoomLobby {
   status: 'WAITING' | 'IN_GAME';
   hostSocketId: string;
   maxPlayers: number;
+  pausedForReconnect?: boolean;
   members: {
     socketId: string;
     userId: string;
@@ -23,6 +24,7 @@ export interface ActiveRoomLobby {
     seatIndex: number;
     team: TeamId;
     ready: boolean;
+    connected?: boolean;
   }[];
   chat: TableChatMessage[];
 }
@@ -53,7 +55,7 @@ export const RoomWaitingView: React.FC<RoomWaitingViewProps> = ({
   const [chatText, setChatText] = useState('');
 
   const isHost = room.hostSocketId === mySocketId;
-  const inviteLink = `${window.location.origin}/?room=${room.code}`;
+  const inviteLink = `${window.location.origin}/?sala=${room.code}`;
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(inviteLink).catch(() => {});
@@ -181,6 +183,7 @@ export const RoomWaitingView: React.FC<RoomWaitingViewProps> = ({
                               <div className="text-[11px] text-[#bfa98c]">
                                 Asiento {seatIndex + 1}
                                 {member.socketId === room.hostSocketId ? ' · Anfitrión' : ''}
+                                {member.connected === false ? ' · Reconectando...' : ''}
                               </div>
                             </div>
                           </div>

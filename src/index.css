@@ -244,6 +244,88 @@
     0 22px 48px rgba(8, 4, 2, 0.62);
 }
 
+/* GPU-composited card & hand motion layer (transform + opacity only) */
+.gpu-card {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* ============================================================================
+   Mobile Performance Optimizations (<= 768px)
+   Strip expensive backdrop-filter blurs, multi-layer box-shadows, fixed body
+   gradients, and animated SVG drop-shadow filters for smooth 60fps mobile play
+   ============================================================================ */
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+    background-image: none;
+  }
+
+  /* Disable heavy backdrop-filter blur across headers, modals, banners & drawers */
+  header,
+  .backdrop-blur-xs,
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Simplify multi-layer shadows on leather panels and buttons */
+  .quincho-panel {
+    box-shadow: 0 4px 12px rgba(10, 6, 3, 0.35);
+  }
+
+  .quincho-btn-gold,
+  .quincho-btn-mate,
+  .quincho-btn-leather {
+    box-shadow: 0 2px 6px rgba(10, 6, 3, 0.28);
+  }
+
+  /* Simplify 2.5D table frame shadows and felt multi-gradient weaves */
+  .mobile-table-stage {
+    box-shadow: 0 6px 16px rgba(8, 4, 2, 0.42) !important;
+  }
+
+  .truco-wood-rail,
+  .truco-rail-bar,
+  .truco-rail-navy {
+    box-shadow: 0 8px 18px rgba(8, 4, 2, 0.48);
+  }
+
+  .truco-felt,
+  .truco-felt-verde {
+    background-image: radial-gradient(ellipse at 50% 42%, rgba(77, 114, 73, 0.45) 0%, #223520 75%);
+    box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.34) !important;
+  }
+
+  .truco-felt-borravino {
+    background-image: radial-gradient(ellipse at 50% 42%, rgba(122, 42, 56, 0.5) 0%, #461922 78%);
+    box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.34) !important;
+  }
+
+  .truco-felt-madera {
+    background-image: radial-gradient(ellipse at 50% 38%, rgba(154, 98, 54, 0.42) 0%, #4e2f1b 78%);
+    box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.34) !important;
+  }
+
+  .truco-felt-azul {
+    background-image: radial-gradient(ellipse at 50% 42%, rgba(44, 80, 122, 0.45) 0%, #14263b 78%);
+    box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.34) !important;
+  }
+
+  /* Strip costly CSS filter: drop-shadow(...) on animated table SVGs and cards */
+  .mobile-table-stage svg,
+  .mobile-table-stage .gpu-card {
+    filter: none !important;
+  }
+
+  .truco-card-surface {
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.32) !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

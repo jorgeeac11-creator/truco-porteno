@@ -94,7 +94,7 @@ export const OpponentCharacter: React.FC<OpponentCharacterProps> = ({
             ? { duration: 0.28, ease: 'easeOut' }
             : { duration: 3.8, repeat: Infinity, ease: 'easeInOut' }
         }
-        className="relative w-[178px] h-[116px] sm:w-[220px] sm:h-[142px] flex items-end justify-center pointer-events-none"
+        className="gpu-card relative w-[178px] h-[116px] sm:w-[220px] sm:h-[142px] flex items-end justify-center pointer-events-none"
       >
         <svg
           viewBox="0 0 240 160"
@@ -273,7 +273,7 @@ export const OpponentCharacter: React.FC<OpponentCharacterProps> = ({
             width="48"
             height="54"
             viewBox="0 0 48 54"
-            className="relative -ml-3.5 mb-0.5 z-30 drop-shadow-lg"
+            className="gpu-card relative -ml-3.5 mb-0.5 z-30 drop-shadow-lg"
             aria-hidden="true"
             animate={
               isThrowing
@@ -329,7 +329,7 @@ export const FirstPersonLeftHandBack: React.FC<{ hasCards: boolean }> = ({ hasCa
   return (
     <motion.svg
       viewBox="0 0 220 130"
-      className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-[62%] w-[180px] sm:w-[235px] h-[108px] sm:h-[125px] z-[5] select-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
+      className="gpu-card pointer-events-none absolute -bottom-7 left-1/2 -translate-x-[62%] w-[180px] sm:w-[235px] h-[108px] sm:h-[125px] z-[5] select-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
       aria-hidden="true"
       animate={hasCards ? { y: [0, 2.5, 0], rotate: [-0.8, 0.5, -0.8] } : { y: 18, opacity: 0.4 }}
       transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
@@ -367,7 +367,7 @@ export const FirstPersonLeftHandThumb: React.FC<{ hasCards: boolean }> = ({ hasC
   return (
     <motion.svg
       viewBox="0 0 150 95"
-      className="pointer-events-none absolute -bottom-3 left-1/2 -translate-x-[108%] w-[108px] sm:w-[138px] h-[72px] sm:h-[82px] z-[45] select-none drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]"
+      className="gpu-card pointer-events-none absolute -bottom-3 left-1/2 -translate-x-[108%] w-[108px] sm:w-[138px] h-[72px] sm:h-[82px] z-[45] select-none drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]"
       aria-hidden="true"
       animate={{ y: [0, 2, 0], rotate: [-1, 0.5, -1] }}
       transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
@@ -433,7 +433,7 @@ export const FirstPersonRightThrowHand: React.FC<FirstPersonRightThrowHandProps>
           {/* Stylized First-Person Right Hand & Forearm */}
           <motion.svg
             viewBox="0 0 210 260"
-            className="w-[155px] sm:w-[210px] h-[200px] sm:h-[260px] drop-shadow-[0_18px_28px_rgba(0,0,0,0.62)]"
+            className="gpu-card w-[155px] sm:w-[210px] h-[200px] sm:h-[260px] drop-shadow-[0_18px_28px_rgba(0,0,0,0.62)]"
             aria-hidden="true"
             initial={{ x: 190, y: 120, rotate: 24, scale: 1.05, opacity: 0 }}
             animate={{

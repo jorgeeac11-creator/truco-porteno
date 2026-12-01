@@ -103,6 +103,8 @@ interface TrucoTableProps {
   isOffline: boolean;
   roomCode?: string;
   roomName?: string;
+  pausedForReconnect?: boolean;
+  reconnectingPlayerNames?: string[];
   chatMessages: TableChatMessage[];
   onAction: (action: TrucoAction) => void;
   onSendChat: (text: string, channel: 'table' | 'team' | 'signal', signalCode?: string) => void;
@@ -122,6 +124,8 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   isOffline,
   roomCode,
   roomName,
+  pausedForReconnect = false,
+  reconnectingPlayerNames = [],
   chatMessages,
   onAction,
   onSendChat,
@@ -133,6 +137,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   const [chatTab, setChatTab] = useState<'table' | 'team' | 'signal'>('table');
   const [chatInput, setChatInput] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
+  const [showAbandonConfirm, setShowAbandonConfirm] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(soundFx.enabled);
   const [ambientEnabled, setAmbientEnabled] = useState(soundFx.ambientEnabled);
   const [mobileChatOpen, setMobileChatOpen] = useState(false);
@@ -484,7 +489,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   ]);
 
   const handlePlayCard = (cardId: string) => {
-    if (!isMyTurnToPlay) return;
+    if (!isMyTurnToPlay || pausedForReconnect) return;
     // If player plays into the next trick while previous trick is pausing/sweeping, advance immediately
     if (displayedTrickIdx !== gameState.trickIndex) {
       clearTrickTimers();
@@ -544,7 +549,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
 
   const handleCopyInvite = () => {
     if (!roomCode) return;
-    const url = `${window.location.origin}/?room=${roomCode}`;
+    const url = `${window.location.origin}/?sala=${roomCode}`;
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 1800);
@@ -744,11 +749,17 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
-            onClick={onLeave}
-            className="quincho-btn-leather inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] rounded-xl text-xs sm:text-sm hover:text-[#c8964b] transition-all whitespace-nowrap shrink-0"
+            onClick={() => {
+              if (gameState.phase === 'MATCH_ENDED') {
+                onLeave();
+              } else {
+                setShowAbandonConfirm(true);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 min-h-[38px] rounded-xl border border-[#7d363e] bg-[#3f1c20]/90 text-rose-100 text-xs sm:text-sm font-semibold hover:bg-[#542429] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{t('leave_table')}</span>
+            <span>Abandonar</span>
           </button>
           <div className="hidden sm:flex items-center gap-2 text-xs text-[#bfa98c] truncate">
             <span className="text-[#f3e9d2] font-semibold truncate">
@@ -831,13 +842,25 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
       {/* Main Split: Felt Table (Left/Center) + Desktop Chat Sidebar (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
         <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-3 sm:gap-4">
+          {pausedForReconnect && (
+            <div className="rounded-xl border border-[#c8964b]/65 bg-[#332419] px-3.5 py-2.5 text-xs sm:text-sm text-[#f3e9d2] flex items-center justify-between gap-2">
+              <span>
+                Partida en pausa: esperando reconexión de{' '}
+                <strong className="text-[#f0c77c]">
+                  {reconnectingPlayerNames.join(', ') || 'un jugador'}
+                </strong>{' '}
+                (hasta 60s)...
+              </span>
+            </div>
+          )}
+
           {/* 2.5D First-Person Quincho Table Stage */}
           <LayoutGroup id={`truco-table-${gameState.matchId}`}>
-            <div className="relative rounded-2xl border border-[#4d392a] bg-[radial-gradient(ellipse_at_top,_#38271b_0%,_#241911_58%,_#1a120c_100%)] px-2 sm:px-6 pt-3 sm:pt-4 pb-3 sm:pb-5 overflow-hidden shadow-[0_18px_46px_rgba(8,4,2,0.58)]">
-              {/* Warm Overhead Quincho Lamp Glow */}
+            <div className="mobile-table-stage relative rounded-2xl border border-[#4d392a] bg-[radial-gradient(ellipse_at_top,_#38271b_0%,_#241911_58%,_#1a120c_100%)] px-2 sm:px-6 pt-3 sm:pt-4 pb-3 sm:pb-5 overflow-hidden shadow-[0_18px_46px_rgba(8,4,2,0.58)]">
+              {/* Warm Overhead Quincho Lamp Glow (desktop only for mobile GPU performance) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[520px] h-[220px] rounded-full bg-[#c8964b]/12 blur-3xl"
+                className="hidden md:block pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[520px] h-[220px] rounded-full bg-[#c8964b]/12 blur-3xl"
               />
 
               {/* Top Row: Matchstick Scoreboard (left on sm+) + Centered Illustrated Opponent */}
@@ -1111,7 +1134,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                                   ? { duration: 0.34, ease: [0.4, 0, 0.2, 1] }
                                   : { duration: 0.16 }
                               }
-                              className="w-full flex flex-col items-center justify-center gap-2"
+                              className="gpu-card w-full flex flex-col items-center justify-center gap-2"
                             >
                               {isOneVsOne ? (
                                 /* 1v1 Clean Face-Off: Rival's card (upper-left) vs My card (lower-right) */
@@ -1152,11 +1175,11 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                                             damping: 24,
                                             mass: 0.78,
                                           }}
-                                          className={
+                                          className={`gpu-card ${
                                             isTrickRival && trickPhase === 'pausing'
-                                              ? 'rounded-xl ring-2 ring-rose-400/85 shadow-[0_0_24px_rgba(251,113,133,0.4)]'
+                                              ? 'rounded-xl ring-2 ring-rose-400/85 md:shadow-[0_0_24px_rgba(251,113,133,0.4)]'
                                               : ''
-                                          }
+                                          }`}
                                         >
                                           <SpanishCard
                                             card={play.card}
@@ -1211,11 +1234,11 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                                             damping: 24,
                                             mass: 0.78,
                                           }}
-                                          className={
+                                          className={`gpu-card ${
                                             isTrickMine && trickPhase === 'pausing'
-                                              ? 'rounded-xl ring-2 ring-emerald-400/85 shadow-[0_0_24px_rgba(52,211,153,0.4)]'
+                                              ? 'rounded-xl ring-2 ring-emerald-400/85 md:shadow-[0_0_24px_rgba(52,211,153,0.4)]'
                                               : ''
-                                          }
+                                          }`}
                                         >
                                           <SpanishCard
                                             card={play.card}
@@ -1266,7 +1289,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                                               damping: 24,
                                               mass: 0.78,
                                             }}
-                                            className="flex flex-col items-center"
+                                            className="gpu-card flex flex-col items-center"
                                             style={{ zIndex: 5 + idx }}
                                           >
                                             <span className="mb-0.5 text-[10px] text-[#d6c5a7]/80">
@@ -1323,7 +1346,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                                               damping: 24,
                                               mass: 0.78,
                                             }}
-                                            className="flex flex-col items-center"
+                                            className="gpu-card flex flex-col items-center"
                                             style={{ zIndex: 10 + idx }}
                                           >
                                             <SpanishCard
@@ -1468,7 +1491,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                       <motion.div
                         key={card.id}
                         layoutId={`card-${gameState.handNumber}-${card.id}`}
-                        className="-mx-2.5 sm:-mx-3.5 relative touch-none select-none"
+                        className="gpu-card -mx-2.5 sm:-mx-3.5 relative touch-none select-none"
                         style={{
                           zIndex: isDragging ? 80 : isHovered ? 50 : 12 + idx,
                           transformOrigin: 'bottom center',
@@ -1486,7 +1509,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                           stiffness: 400,
                           damping: 26,
                         }}
-                        drag={isMyTurnToPlay}
+                        drag={isMyTurnToPlay && !pausedForReconnect}
                         dragSnapToOrigin
                         dragElastic={0.14}
                         dragMomentum={false}
@@ -1769,9 +1792,61 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         )}
       </AnimatePresence>
 
+      {/* Abandon Match Confirmation Modal */}
+      <AnimatePresence>
+        {showAbandonConfirm && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 md:backdrop-blur-xs p-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 6 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-sm quincho-panel rounded-2xl overflow-hidden shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="abandon-dialog-title"
+            >
+              <div className="guarda-pampa-thin border-b border-[#3f2e21]" aria-hidden="true" />
+              <div className="p-5 sm:p-6">
+                <h2
+                  id="abandon-dialog-title"
+                  className="font-display text-xl font-bold text-[#f3e9d2]"
+                >
+                  ¿Seguro que querés abandonar la partida?
+                </h2>
+                <p className="mt-2 text-xs sm:text-sm text-[#d6c5a7] leading-relaxed">
+                  {isOffline
+                    ? 'Se cerrará la partida actual y volverás al menú principal.'
+                    : 'Si confirmás, saldrás definitivamente de la mesa y volverás al menú principal.'}
+                </p>
+                <div className="mt-5 flex items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowAbandonConfirm(false)}
+                    className="quincho-btn-leather min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"
+                  >
+                    Seguir jugando
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAbandonConfirm(false);
+                      onLeave();
+                    }}
+                    className="min-h-[42px] px-4 py-2 rounded-xl border border-[#a8434e] bg-gradient-to-b from-[#8b2f39] to-[#6d222b] text-[#f3e9d2] text-xs sm:text-sm font-bold hover:from-[#9d3742] hover:to-[#7c2731] active:scale-[0.98] transition-all whitespace-nowrap"
+                  >
+                    Sí, abandonar
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
       {/* Match Ended Victory / Defeat Modal with Virtual Coin Reward & Social Sharing */}
       {gameState.phase === 'MATCH_ENDED' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 md:backdrop-blur-xs">
           <div className="w-full max-w-md quincho-panel rounded-2xl overflow-hidden shadow-2xl">
             <div className="guarda-pampa-strip border-b border-[#3f2e21]" aria-hidden="true" />
             <div className="p-6">

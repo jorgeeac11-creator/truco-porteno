@@ -49,6 +49,71 @@ import { FloatingRadioPlayer } from './components/FloatingRadioPlayer';
 type NavTab = 'play' | 'ranking' | 'tutorial' | 'decks' | 'profile';
 
 const LANG_STORAGE_KEY = 'truco_porteno_lang_v1';
+const PLAYER_ID_STORAGE_KEY = 'truco_porteno_player_id_v1';
+const ACTIVE_ROOM_STORAGE_KEY = 'truco_porteno_active_room_v1';
+
+function getOrCreatePersistentPlayerId(): string {
+  try {
+    const existing = localStorage.getItem(PLAYER_ID_STORAGE_KEY);
+    if (existing && existing.trim().length >= 6) return existing.trim();
+    const generated =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `plr_${crypto.randomUUID()}`
+        : `plr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(PLAYER_ID_STORAGE_KEY, generated);
+    return generated;
+  } catch {
+    return `plr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+}
+
+function loadSavedRoomCode(): string | null {
+  try {
+    const code = localStorage.getItem(ACTIVE_ROOM_STORAGE_KEY);
+    return code && code.trim().length >= 4 ? code.trim().toUpperCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistActiveRoomSession(code: string) {
+  const cleanCode = code.trim().toUpperCase();
+  if (!cleanCode) return;
+  try {
+    localStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, cleanCode);
+  } catch {
+    // ignore storage errors
+  }
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('room');
+    if (url.searchParams.get('sala') !== cleanCode) {
+      url.searchParams.set('sala', cleanCode);
+      window.history.replaceState({}, '', `${url.pathname}?${url.searchParams.toString()}`);
+    }
+  } catch {
+    // ignore history errors
+  }
+}
+
+function clearActiveRoomSession() {
+  try {
+    localStorage.removeItem(ACTIVE_ROOM_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('sala') || url.searchParams.has('room')) {
+      url.searchParams.delete('sala');
+      url.searchParams.delete('room');
+      const nextSearch = url.searchParams.toString();
+      window.history.replaceState({}, '', nextSearch ? `${url.pathname}?${nextSearch}` : url.pathname);
+    }
+  } catch {
+    // ignore history errors
+  }
+}
 
 function loadSavedLanguage(): LanguageCode {
   try {
@@ -72,6 +137,9 @@ export default function App() {
     loadRewardsWallet(loadLocalProfile().favoriteDeck)
   );
   const [lastMatchCoins, setLastMatchCoins] = useState<number | null>(null);
+
+  // Persistent client playerId (generated once & preserved across reloads for seamless reconnection)
+  const persistentPlayerIdRef = useRef<string>(getOrCreatePersistentPlayerId());
 
   // Online multiplayer Socket.IO state
   const socketRef = useRef<Socket | null>(null);
@@ -133,21 +201,37 @@ export default function App() {
       setSocketConnected(true);
       socket.emit('rooms:get');
 
-      // Handle invite deep link /?room=CODE
+      // Auto-reconnect on reload or invite link (?sala=CODE, legacy ?room=CODE, or localStorage)
       const params = new URLSearchParams(window.location.search);
-      const inviteCode = params.get('room');
-      if (inviteCode && inviteCode.length >= 4) {
+      const urlCode = (params.get('sala') || params.get('room') || '').trim().toUpperCase();
+      const savedCode = loadSavedRoomCode();
+      const targetCode = urlCode || savedCode || '';
+
+      if (targetCode.length >= 4) {
         const local = loadLocalProfile();
         socket.emit(
-          'room:join',
+          'room:reconnect',
           {
-            code: inviteCode.toUpperCase(),
-            player: { id: local.uid, name: local.displayName, photoURL: local.photoURL },
+            code: targetCode,
+            allowJoinIfWaiting: Boolean(urlCode),
+            player: {
+              id: persistentPlayerIdRef.current,
+              name: local.displayName,
+              photoURL: local.photoURL,
+            },
           },
-          (res: { ok: boolean; error?: string }) => {
-            if (!res.ok && res.error) setRoomError(res.error);
-            // Clean query param so reload doesn't re-join unexpectedly
-            window.history.replaceState({}, '', window.location.pathname);
+          (res: { ok: boolean; code?: string; expired?: boolean; error?: string }) => {
+            if (res.ok && res.code) {
+              persistActiveRoomSession(res.code);
+              setActiveTab('play');
+              setRoomError(null);
+            } else {
+              clearActiveRoomSession();
+              // Only show error toast if the user explicitly followed an invite URL
+              if (urlCode && res.error && targetCode !== savedCode) {
+                setRoomError(res.error);
+              }
+            }
           }
         );
       }
@@ -172,6 +256,9 @@ export default function App() {
         setOnlineMySeat(payload.mySeatIndex);
         setOnlineGameState(payload.gameState);
         setRoomError(null);
+        if (payload.room?.code) {
+          persistActiveRoomSession(payload.room.code);
+        }
       }
     );
 
@@ -409,13 +496,14 @@ export default function App() {
       {
         ...config,
         player: {
-          id: profile.uid,
+          id: persistentPlayerIdRef.current,
           name: profile.displayName,
           photoURL: profile.photoURL,
         },
       },
-      (res: { ok: boolean; error?: string }) => {
+      (res: { ok: boolean; code?: string; error?: string }) => {
         if (res.ok) {
+          if (res.code) persistActiveRoomSession(res.code);
           setCreateModalOpen(false);
           setActiveTab('play');
           setRoomError(null);
@@ -438,13 +526,14 @@ export default function App() {
       {
         code,
         player: {
-          id: profile.uid,
+          id: persistentPlayerIdRef.current,
           name: profile.displayName,
           photoURL: profile.photoURL,
         },
       },
-      (res: { ok: boolean; error?: string }) => {
+      (res: { ok: boolean; code?: string; error?: string }) => {
         if (res.ok) {
+          persistActiveRoomSession(res.code || code);
           setActiveTab('play');
           setRoomError(null);
         } else {
@@ -464,6 +553,7 @@ export default function App() {
       setActiveRoom(null);
       setOnlineGameState(null);
     }
+    clearActiveRoomSession();
 
     const total = seatCountForMode(config.mode);
     const botRoster = ['Don Osvaldo', 'La Tana', 'El Paisano', 'Cacho', 'Marita'];
@@ -553,13 +643,17 @@ export default function App() {
 
   const handleLeaveTable = () => {
     setLastMatchCoins(null);
+    setRoomError(null);
+    clearActiveRoomSession();
     if (offlineGameState) {
       setOfflineGameState(null);
+      setActiveTab('play');
       return;
     }
     socketRef.current?.emit('room:leave');
     setActiveRoom(null);
     setOnlineGameState(null);
+    setActiveTab('play');
   };
 
   const navItems: { id: NavTab; label: string }[] = [
@@ -655,6 +749,12 @@ export default function App() {
                 isOffline={activeIsOffline}
                 roomCode={activeRoom?.code}
                 roomName={activeRoom?.name}
+                pausedForReconnect={Boolean(!activeIsOffline && activeRoom?.pausedForReconnect)}
+                reconnectingPlayerNames={
+                  !activeIsOffline && activeRoom
+                    ? activeRoom.members.filter((m) => m.connected === false).map((m) => m.name)
+                    : []
+                }
                 chatMessages={activeIsOffline ? offlineChat : activeRoom?.chat ?? []}
                 onAction={handleGameAction}
                 onSendChat={handleSendChat}
