@@ -1,0 +1,246 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDeck(deck) {
+      return deck is string && deck.size() <= 20 && deck in ['fileteado', 'pampa', 'clasico', 'tango'];
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang.size() <= 4 && lang in ['es', 'en', 'pt', 'it'];
+    }
+
+    function isValidMode(mode) {
+      return mode is string && mode.size() <= 4 && mode in ['1v1', '2v2', '3v3'];
+    }
+
+    function isValidAchievements(list) {
+      return list is list
+        && list.size() <= 20
+        && (list.size() == 0 || (list[0] is string && list[0].size() >= 1 && list[0].size() <= 48));
+    }
+
+    // Validation Blueprint: PlayerProfile (Public non-PII stats & leaderboard)
+    function isValidPlayerProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'photoURL', 'country', 'favoriteDeck',
+          'elo', 'monthlyPoints', 'matchesPlayed', 'wins', 'losses',
+          'winStreak', 'bestStreak', 'envidosWon', 'trucosWon', 'floresWon',
+          'wins1v1', 'wins2v2', 'wins3v3', 'achievements', 'isPublic',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'photoURL', 'country', 'favoriteDeck',
+          'elo', 'monthlyPoints', 'matchesPlayed', 'wins', 'losses',
+          'winStreak', 'bestStreak', 'envidosWon', 'trucosWon', 'floresWon',
+          'wins1v1', 'wins2v2', 'wins3v3', 'achievements', 'isPublic',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.photoURL is string && data.photoURL.size() <= 300
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 4
+        && isValidDeck(data.favoriteDeck)
+        && data.elo is int && data.elo >= 100 && data.elo <= 4000
+        && data.monthlyPoints is int && data.monthlyPoints >= 0 && data.monthlyPoints <= 100000
+        && data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 100000
+        && data.wins is int && data.wins >= 0 && data.wins <= 100000
+        && data.losses is int && data.losses >= 0 && data.losses <= 100000
+        && data.winStreak is int && data.winStreak >= 0 && data.winStreak <= 1000
+        && data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 1000
+        && data.envidosWon is int && data.envidosWon >= 0 && data.envidosWon <= 100000
+        && data.trucosWon is int && data.trucosWon >= 0 && data.trucosWon <= 100000
+        && data.floresWon is int && data.floresWon >= 0 && data.floresWon <= 100000
+        && data.wins1v1 is int && data.wins1v1 >= 0 && data.wins1v1 <= 100000
+        && data.wins2v2 is int && data.wins2v2 >= 0 && data.wins2v2 <= 100000
+        && data.wins3v3 is int && data.wins3v3 >= 0 && data.wins3v3 <= 100000
+        && isValidAchievements(data.achievements)
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: UserPrivate (Strictly isolated PII & settings)
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'language', 'notificationsEnabled', 'soundEnabled',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'language', 'notificationsEnabled', 'soundEnabled',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() <= 160
+        && isValidLanguage(data.language)
+        && data.notificationsEnabled is bool
+        && data.soundEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: MatchRecord (Immutable match history)
+    function isValidMatchRecord(data, matchId) {
+      return data.keys().hasAll([
+          'matchId', 'userId', 'mode', 'targetPoints', 'isPrivate', 'isOffline',
+          'won', 'myScore', 'oppScore', 'envidosWon', 'trucosWon', 'eloDelta',
+          'opponentSummary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'matchId', 'userId', 'mode', 'targetPoints', 'isPrivate', 'isOffline',
+          'won', 'myScore', 'oppScore', 'envidosWon', 'trucosWon', 'eloDelta',
+          'opponentSummary', 'createdAt'
+        ])
+        && isValidId(data.matchId)
+        && data.matchId == matchId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isValidMode(data.mode)
+        && data.targetPoints is int && data.targetPoints in [15, 30]
+        && data.isPrivate is bool
+        && data.isOffline is bool
+        && data.won is bool
+        && data.myScore is int && data.myScore >= 0 && data.myScore <= 30
+        && data.oppScore is int && data.oppScore >= 0 && data.oppScore <= 30
+        && data.envidosWon is int && data.envidosWon >= 0 && data.envidosWon <= 50
+        && data.trucosWon is int && data.trucosWon >= 0 && data.trucosWon <= 50
+        && data.eloDelta is int && data.eloDelta >= -50 && data.eloDelta <= 50
+        && data.opponentSummary is string && data.opponentSummary.size() >= 1 && data.opponentSummary.size() <= 80
+        && data.createdAt is timestamp;
+    }
+
+    // Public Player Profiles & Global Monthly Leaderboard (Zero PII)
+    match /playerProfiles/{userId} {
+      allow get: if isValidId(userId) && (
+        isOwner(userId) || (resource != null && existing().isPublic == true)
+      );
+
+      allow list: if existing().isPublic == true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidPlayerProfile(incoming())
+        && incoming().elo == 1200
+        && incoming().monthlyPoints == 0
+        && incoming().matchesPlayed == 0
+        && incoming().wins == 0
+        && incoming().losses == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update display preferences & deck theme
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'photoURL', 'country', 'favoriteDeck', 'isPublic', 'updatedAt'
+          ])
+          ||
+          // Action 2: Record completed match statistics & achievements
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'elo', 'monthlyPoints', 'matchesPlayed', 'wins', 'losses',
+              'winStreak', 'bestStreak', 'envidosWon', 'trucosWon', 'floresWon',
+              'wins1v1', 'wins2v2', 'wins3v3', 'achievements', 'updatedAt'
+            ])
+            && incoming().matchesPlayed == existing().matchesPlayed + 1
+            && (incoming().elo - existing().elo) <= 45
+            && (existing().elo - incoming().elo) <= 45
+            && (incoming().monthlyPoints - existing().monthlyPoints) <= 120
+            && incoming().monthlyPoints >= existing().monthlyPoints
+          )
+          ||
+          // Action 3: Unlock non-match achievement (e.g., interactive tutorial)
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'achievements', 'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    // Private User PII & Settings (Owner-only, no list)
+    match /userPrivate/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserPrivate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPrivate(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'language', 'notificationsEnabled', 'soundEnabled', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Match History (Owner-only reads & immutable creates)
+    match /matchHistory/{matchId} {
+      allow get: if isSignedIn()
+        && isValidId(matchId)
+        && resource != null
+        && existing().userId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && existing().userId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(matchId)
+        && isValidMatchRecord(incoming(), matchId)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/playerProfiles/$(request.auth.uid));
+
+      allow update, delete: if false;
+    }
+  }
+}

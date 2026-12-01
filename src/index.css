@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #1e1610;
+    color: #f3e9d2;
+  }
+
+  body {
+    background-color: #1e1610;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(74, 51, 34, 0.36) 0%, rgba(30, 22, 16, 0) 62%),
+      radial-gradient(ellipse at 50% 100%, rgba(20, 14, 9, 0.55) 0%, rgba(30, 22, 16, 0) 68%);
+    background-attachment: fixed;
+    color: #f3e9d2;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ============================================================================
+   Campo Argentino / Quincho — Textures, Guarda Pampa & Warm Leather Surfaces
+   ============================================================================ */
+
+/* Discreet geometric Argentine Guarda Pampa frieze (lightweight inline SVG) */
+.guarda-pampa-strip {
+  height: 7px;
+  width: 100%;
+  background-color: #211710;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='7' viewBox='0 0 36 7'%3E%3Cpath d='M0 3.5 H6 L9 1 H12 L15 3.5 L12 6 H9 L6 3.5 M18 3.5 L21 1 H24 L27 3.5 L24 6 H21 L18 3.5 M30 3.5 H36' fill='none' stroke='%23c8964b' stroke-opacity='0.48' stroke-width='1.05' stroke-linejoin='miter'/%3E%3Crect x='9.5' y='2.5' width='2' height='2' fill='%23f3e9d2' fill-opacity='0.28'/%3E%3Crect x='21.5' y='2.5' width='2' height='2' fill='%233d5a3b' fill-opacity='0.75'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+.guarda-pampa-thin {
+  height: 5px;
+  width: 100%;
+  background-color: #231811;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='5' viewBox='0 0 28 5'%3E%3Cpath d='M0 2.5 H5 L8 0.7 H11 L14 2.5 L11 4.3 H8 L5 2.5 M14 2.5 H19 L22 0.7 H25 L28 2.5' fill='none' stroke='%23c8964b' stroke-opacity='0.36' stroke-width='0.9'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+/* Soft saddle-leather quincho panel surface */
+.quincho-panel {
+  background: linear-gradient(180deg, #32241a 0%, #2c1f16 55%, #261a12 100%);
+  border: 1px solid #4d392a;
+  box-shadow:
+    inset 0 1px 0 rgba(243, 233, 210, 0.07),
+    0 10px 28px rgba(10, 6, 3, 0.42);
+}
+
+/* Warm organic buttons with subtle bevel & soft shadow */
+.quincho-btn-gold {
+  background: linear-gradient(180deg, #d6a459 0%, #c8964b 58%, #b38038 100%);
+  color: #1e1610;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 224, 0.35),
+    0 4px 12px rgba(14, 9, 5, 0.4);
+}
+.quincho-btn-gold:hover:not(:disabled) {
+  background: linear-gradient(180deg, #dfb068 0%, #d2a054 58%, #be8a40 100%);
+}
+
+.quincho-btn-mate {
+  background: linear-gradient(180deg, #4a6c47 0%, #3d5a3b 60%, #30482e 100%);
+  color: #f3e9d2;
+  border: 1px solid #5e825b;
+  box-shadow:
+    inset 0 1px 0 rgba(243, 233, 210, 0.16),
+    0 4px 12px rgba(10, 6, 3, 0.42);
+}
+.quincho-btn-mate:hover:not(:disabled) {
+  background: linear-gradient(180deg, #547951 0%, #466643 60%, #375235 100%);
+}
+
+.quincho-btn-leather {
+  background: linear-gradient(180deg, #37271c 0%, #2c1f16 100%);
+  color: #f3e9d2;
+  border: 1px solid #533e2d;
+  box-shadow:
+    inset 0 1px 0 rgba(243, 233, 210, 0.08),
+    0 3px 10px rgba(10, 6, 3, 0.35);
+}
+.quincho-btn-leather:hover:not(:disabled) {
+  border-color: rgba(200, 150, 75, 0.72);
+  background: linear-gradient(180deg, #402e21 0%, #332419 100%);
+}
+
+/* ============================================================================
+   Table Felts & Quebracho / Roble Wood Frames (Pure CSS Gradients)
+   ============================================================================ */
+
+/* Default Quincho Dark Olive-Yerba Green Felt with fine woven baize grain */
+.truco-felt,
+.truco-felt-verde {
+  background-color: #223520;
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(77, 114, 73, 0.5) 0%, rgba(44, 68, 41, 0.92) 56%, rgba(23, 37, 22, 1) 100%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(243, 233, 210, 0.018) 0px,
+      rgba(243, 233, 210, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(12, 8, 4, 0.04) 0px,
+      rgba(12, 8, 4, 0.04) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+/* Traditional Argentine Borravino (Deep Burgundy Wine) Felt with fine weave */
+.truco-felt-borravino {
+  background-color: #461922;
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(122, 42, 56, 0.56) 0%, rgba(76, 26, 36, 0.94) 58%, rgba(42, 13, 19, 1) 100%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(243, 233, 210, 0.018) 0px,
+      rgba(243, 233, 210, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(15, 5, 8, 0.045) 0px,
+      rgba(15, 5, 8, 0.045) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+/* Warm lacquered Estancia quebracho & roble wood planks */
+.truco-felt-madera {
+  background-color: #4e2f1b;
+  background-image:
+    radial-gradient(ellipse at 50% 38%, rgba(154, 98, 54, 0.45) 0%, rgba(82, 49, 27, 0.92) 62%, rgba(43, 24, 13, 1) 100%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(243, 233, 210, 0.032) 0px,
+      rgba(243, 233, 210, 0.032) 2px,
+      rgba(16, 8, 4, 0.1) 2px,
+      rgba(16, 8, 4, 0.1) 46px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(243, 220, 175, 0.025) 0px,
+      rgba(243, 220, 175, 0.025) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+}
+
+/* Deep midnight velvet club table */
+.truco-felt-azul {
+  background-color: #14263b;
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(44, 80, 122, 0.5) 0%, rgba(21, 39, 62, 0.94) 60%, rgba(11, 21, 36, 1) 100%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(243, 233, 210, 0.016) 0px,
+      rgba(243, 233, 210, 0.016) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* Textured Quebracho / Roble Wood Table Frame (pure layered CSS gradients) */
+.truco-wood-rail {
+  background-color: #3a2415;
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      rgba(243, 215, 168, 0.045) 0px,
+      rgba(243, 215, 168, 0.045) 2px,
+      rgba(18, 10, 5, 0.14) 2px,
+      rgba(18, 10, 5, 0.14) 7px,
+      rgba(96, 60, 34, 0.1) 7px,
+      rgba(96, 60, 34, 0.1) 14px
+    ),
+    repeating-linear-gradient(
+      178deg,
+      rgba(200, 150, 75, 0.03) 0px,
+      transparent 3px,
+      rgba(14, 8, 4, 0.09) 6px,
+      transparent 11px
+    ),
+    linear-gradient(145deg, #54351f 0%, #3d2515 48%, #26160c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 192, 120, 0.34),
+    inset 0 -3px 10px rgba(10, 5, 2, 0.72),
+    0 22px 48px rgba(8, 4, 2, 0.62);
+}
+
+.truco-rail-bar {
+  background-color: #462a17;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(243, 215, 168, 0.055) 0px,
+      rgba(243, 215, 168, 0.055) 2px,
+      rgba(18, 9, 4, 0.14) 2px,
+      rgba(18, 9, 4, 0.14) 9px
+    ),
+    linear-gradient(145deg, #623c22 0%, #442815 52%, #29160b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(235, 190, 114, 0.38),
+    inset 0 -3px 10px rgba(10, 5, 2, 0.74),
+    0 22px 48px rgba(8, 4, 2, 0.62);
+}
+
+.truco-rail-navy {
+  background-color: #2b211a;
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      rgba(243, 233, 210, 0.03) 0px,
+      rgba(243, 233, 210, 0.03) 2px,
+      rgba(8, 12, 18, 0.15) 2px,
+      rgba(8, 12, 18, 0.15) 8px
+    ),
+    linear-gradient(145deg, #3c2e24 0%, #271e18 55%, #18120e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(200, 150, 75, 0.28),
+    inset 0 -3px 10px rgba(8, 5, 3, 0.72),
+    0 22px 48px rgba(8, 4, 2, 0.62);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

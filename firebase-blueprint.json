@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Public non-PII player profile for Truco Porteño rankings, detailed statistics, deck preferences, and unlocked achievements.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 4
+        },
+        "favoriteDeck": {
+          "type": "string",
+          "enum": ["fileteado", "pampa", "clasico", "tango"]
+        },
+        "elo": {
+          "type": "number"
+        },
+        "monthlyPoints": {
+          "type": "number"
+        },
+        "matchesPlayed": {
+          "type": "number"
+        },
+        "wins": {
+          "type": "number"
+        },
+        "losses": {
+          "type": "number"
+        },
+        "winStreak": {
+          "type": "number"
+        },
+        "bestStreak": {
+          "type": "number"
+        },
+        "envidosWon": {
+          "type": "number"
+        },
+        "trucosWon": {
+          "type": "number"
+        },
+        "floresWon": {
+          "type": "number"
+        },
+        "wins1v1": {
+          "type": "number"
+        },
+        "wins2v2": {
+          "type": "number"
+        },
+        "wins3v3": {
+          "type": "number"
+        },
+        "achievements": {
+          "type": "array"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "photoURL",
+        "country",
+        "favoriteDeck",
+        "elo",
+        "monthlyPoints",
+        "matchesPlayed",
+        "wins",
+        "losses",
+        "winStreak",
+        "bestStreak",
+        "envidosWon",
+        "trucosWon",
+        "floresWon",
+        "wins1v1",
+        "wins2v2",
+        "wins3v3",
+        "achievements",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Strictly owner-only PII and notification/language preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "language": {
+          "type": "string",
+          "enum": ["es", "en", "pt", "it"]
+        },
+        "notificationsEnabled": {
+          "type": "boolean"
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "language",
+        "notificationsEnabled",
+        "soundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Immutable record of a completed Argentine Truco match for detailed player history.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["1v1", "2v2", "3v3"]
+        },
+        "targetPoints": {
+          "type": "number"
+        },
+        "isPrivate": {
+          "type": "boolean"
+        },
+        "isOffline": {
+          "type": "boolean"
+        },
+        "won": {
+          "type": "boolean"
+        },
+        "myScore": {
+          "type": "number"
+        },
+        "oppScore": {
+          "type": "number"
+        },
+        "envidosWon": {
+          "type": "number"
+        },
+        "trucosWon": {
+          "type": "number"
+        },
+        "eloDelta": {
+          "type": "number"
+        },
+        "opponentSummary": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "matchId",
+        "userId",
+        "mode",
+        "targetPoints",
+        "isPrivate",
+        "isOffline",
+        "won",
+        "myScore",
+        "oppScore",
+        "envidosWon",
+        "trucosWon",
+        "eloDelta",
+        "opponentSummary",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/playerProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Public non-PII player profiles and global leaderboard stats."
+    },
+    "/userPrivate/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private owner-only user PII (email) and personal settings."
+    },
+    "/matchHistory/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Immutable completed match history entries owned by each player."
+    }
+  }
+}

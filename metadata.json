@@ -1,0 +1,6 @@
+{
+  "name": "Truco Porteño",
+  "description": "Plataforma online de Truco Argentino 1v1, 2v2 y 3v3 con salas privadas, chat en tiempo real, ranking mensual, mazos personalizables, tutorial interactivo y modo offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
